@@ -1269,6 +1269,15 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
                   optSetter: (key, value) async {
                     await bind.mainSetOption(key: key, value: value ? 'Y' : 'N');
                   }),
+            if (isLinux)
+              _OptionCheckBox(context, 'Allow the phone camera as a webcam',
+                  'allow-phone-camera',
+                  enabled: enabled,
+                  optGetter: () =>
+                      bind.mainGetOptionSync(key: 'allow-phone-camera') != 'N',
+                  optSetter: (key, value) async {
+                    await bind.mainSetOption(key: key, value: value ? 'Y' : 'N');
+                  }),
             if (isWindows)
               _OptionCheckBox(
                   context, 'Enable remote printer', kOptionEnableRemotePrinter,

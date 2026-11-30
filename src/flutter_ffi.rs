@@ -733,6 +733,26 @@ pub fn session_peer_supports_gamepad(session_id: SessionID) -> SyncReturn<bool> 
     }
 }
 
+pub fn session_send_camera_frame(
+    session_id: SessionID,
+    jpeg: Vec<u8>,
+    width: u32,
+    height: u32,
+    end: bool,
+) {
+    if let Some(session) = sessions::get_session_by_session_id(&session_id) {
+        session.send_camera_frame(jpeg, width, height, end);
+    }
+}
+
+pub fn session_peer_supports_phone_camera(session_id: SessionID) -> SyncReturn<bool> {
+    if let Some(session) = sessions::get_session_by_session_id(&session_id) {
+        SyncReturn(session.peer_supports_phone_camera())
+    } else {
+        SyncReturn(false)
+    }
+}
+
 // chat_client_mode
 pub fn session_send_chat(session_id: SessionID, text: String) {
     if let Some(session) = sessions::get_session_by_session_id(&session_id) {

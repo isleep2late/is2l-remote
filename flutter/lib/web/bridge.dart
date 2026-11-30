@@ -565,6 +565,21 @@ class RustdeskImpl {
     return false;
   }
 
+  Future<void> sessionSendCameraFrame(
+      {required UuidValue sessionId,
+      required Uint8List jpeg,
+      required int width,
+      required int height,
+      required bool end,
+      dynamic hint}) {
+    return Future.value();
+  }
+
+  bool sessionPeerSupportsPhoneCamera(
+      {required UuidValue sessionId, dynamic hint}) {
+    return false;
+  }
+
   Future<void> sessionSendChat(
       {required UuidValue sessionId, required String text, dynamic hint}) {
     return Future(

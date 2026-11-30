@@ -3530,6 +3530,14 @@ impl LoginConfigHandler {
         }
     }
 
+    pub fn is_phone_camera_supported(&self) -> bool {
+        if let Some(features) = &self.features {
+            features.phone_camera
+        } else {
+            false
+        }
+    }
+
     /// Create a [`Message`] for refreshing video.
     pub fn refresh() -> Message {
         let mut misc = Misc::new();

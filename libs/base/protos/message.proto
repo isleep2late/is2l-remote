@@ -105,6 +105,7 @@ message Features {
   bool terminal = 2;
   bool port_forward_mux = 3;
   bool gamepad = 4;
+  bool phone_camera = 5;
 }
 
 message CodecAbility {
@@ -325,6 +326,13 @@ message GamepadEvent {
   sint32 ry = 7;
   uint32 lt = 8;
   uint32 rt = 9;
+}
+
+message CameraFrame {
+  bytes jpeg = 1;
+  uint32 width = 2;
+  uint32 height = 3;
+  bool end = 4;
 }
 
 message CursorData {
@@ -1051,5 +1059,6 @@ message Message {
     // Auto Login: the peer types the password only if it is at its logon or lock screen.
     OSLogin os_login = 34;
     GamepadEvent gamepad_event = 35;
+    CameraFrame camera_frame = 36;
   }
 }

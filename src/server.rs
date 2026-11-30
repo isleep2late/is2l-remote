@@ -74,6 +74,8 @@ mod connection;
 pub mod gamepad_service;
 #[cfg(target_os = "linux")]
 pub mod phone_mic;
+#[cfg(target_os = "linux")]
+pub mod phone_camera;
 mod login_failure_check;
 pub(crate) mod port_forward_mux;
 pub mod display_service;

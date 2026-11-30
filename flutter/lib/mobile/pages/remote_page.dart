@@ -21,6 +21,7 @@ import '../../common/widgets/remote_input.dart';
 import '../../models/gamepad_model.dart';
 import '../../models/input_model.dart';
 import '../../models/model.dart';
+import '../../models/phone_camera_model.dart';
 import '../../models/platform_model.dart';
 import '../../models/shortcut_model.dart';
 import '../../utils/image.dart';
@@ -180,6 +181,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _controlPanel.start();
     GamepadModel.instance.startSession(gFFI, widget.id);
+    PhoneCameraModel.instance.startSession(gFFI);
 
     inputModel.keyboardInputAllowed = true;
 
@@ -202,6 +204,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _controlPanel.stop();
     GamepadModel.instance.endSession();
+    PhoneCameraModel.instance.endSession();
     // Close the session up-front. `gFFI.close()` below only calls `sessionClose`
     // after several awaits (canvas save, image update, the `enable_soft_keyboard`
     // platform call), so if the app is backgrounded while this page is disposing,
@@ -868,6 +871,25 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
           TTextMenu(
             child: Text(translate(kControllerSetupLabel)),
             onPressed: openControllerSetup,
+          ));
+    }
+    if (PhoneCameraModel.instance.supported) {
+      final sendingCamera = PhoneCameraModel.instance.sending.value;
+      menus.insert(
+          1,
+          TTextMenu(
+            child: Text(translate(sendingCamera
+                ? 'Stop sending camera'
+                : 'Send camera to computer')),
+            onPressed: PhoneCameraModel.instance.toggle,
+          ));
+      menus.insert(
+          2,
+          TTextMenu(
+            child: Text(translate(PhoneCameraModel.instance.front
+                ? 'Use back camera'
+                : 'Use front camera')),
+            onPressed: PhoneCameraModel.instance.switchCamera,
           ));
     }
 

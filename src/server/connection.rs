@@ -2115,6 +2115,8 @@ impl Connection {
             terminal,
             #[cfg(target_os = "linux")]
             gamepad: Config::get_option("allow-gamepad") != "N",
+            #[cfg(target_os = "linux")]
+            phone_camera: crate::server::phone_camera::enabled(),
             ..Default::default()
         })
         .into();
@@ -3418,6 +3420,14 @@ impl Connection {
                         }
                     }
                     self.update_auto_disconnect_timer();
+                }
+                #[cfg(target_os = "linux")]
+                Some(message::Union::CameraFrame(frame)) => {
+                    if self.is_authed_remote_conn() && crate::server::phone_camera::enabled() {
+                        crate::server::phone_camera::handle_frame(self.inner.id(), &frame);
+                    } else {
+                        crate::server::phone_camera::on_connection_closed(self.inner.id());
+                    }
                 }
                 #[cfg(target_os = "linux")]
                 Some(message::Union::GamepadEvent(evt)) => {
@@ -6253,6 +6263,7 @@ impl Connection {
             Some(message::Union::PortForwardChannel(_)) => "port_forward_channel",
             Some(message::Union::OsLogin(_)) => "os_login",
             Some(message::Union::GamepadEvent(_)) => "gamepad_event",
+            Some(message::Union::CameraFrame(_)) => "camera_frame",
             Some(message::Union::Misc(misc)) => Self::misc_message_family(misc),
             Some(_) => "message.other",
             None => "empty",
@@ -6820,6 +6831,8 @@ impl Drop for Connection {
         self.release_pressed_modifiers();
         #[cfg(target_os = "linux")]
         crate::server::gamepad_service::on_connection_closed(self.inner.id());
+        #[cfg(target_os = "linux")]
+        crate::server::phone_camera::on_connection_closed(self.inner.id());
 
         if let Some(s) = self.terminal_generic_service.as_ref() {
             s.join();

@@ -86,7 +86,25 @@ The fork changes where the Linux host plays that audio (`src/server/phone_mic.rs
 
 This needs PipeWire with its PulseAudio service and the tools `pactl` and `pw-link` (Ubuntu: packages `pulseaudio-utils` and `pipewire-bin`). Without them, or with the setting off, the voice call plays on the default output as in stock RustDesk.
 
-Not covered: an iPhone or iPad cannot start a voice call (RustDesk leaves the voice call out of its iOS app), and nothing sends the phone's camera to the computer.
+Not covered: an iPhone or iPad cannot start a voice call (RustDesk leaves the voice call out of its iOS app).
+
+### The phone's camera as a webcam on the Linux host
+
+Stock RustDesk cannot send a phone's camera to the computer (its "View camera" goes the other way: it shows the computer's webcam). The fork adds it, from the Android app to a Linux host:
+
+- A network message, `CameraFrame` (one JPEG picture, its width and height, and an `end` flag), and a `phone_camera` flag in `Features` with which the host announces that it understands it. Stock RustDesk ignores both.
+- In the Android app (`PhoneCamera.kt`, channel `is2l/camera`), the session menu gets **Send camera to computer** / **Stop sending camera** and **Use back camera** / **Use front camera**. They only appear when the computer announced the flag. The first use asks for the camera permission; choose the menu item again after allowing it. The camera is read at about 1280x720 as JPEG, at most 15 pictures per second.
+- On the computer (`src/server/phone_camera.rs`), each picture is written as Motion-JPEG into a `v4l2loopback` device, which programs see as a webcam. Only a normal remote-control connection may send pictures, one connection at a time, and only while the setting "Allow the phone camera as a webcam" (settings, Security, Permissions; Linux only; on unless the option `allow-phone-camera` is `N`) is ticked.
+
+The computer needs the `v4l2loopback` kernel module loaded, which needs root once per boot:
+
+```sh
+sudo modprobe v4l2loopback exclusive_caps=1 card_label="is2l Phone Camera"
+```
+
+The host uses the loopback device whose label contains "is2l", otherwise the first loopback device; the option `phone-camera-device` (for example `/dev/video10`) names one explicitly. Without a loopback device the pictures are dropped and the log says so.
+
+Limits, from reading the code: the pictures travel uncompressed between frames (roughly 1 to 2 MB per second), so use a direct connection; whether a picture arrives upright depends on the phone, because some phones only mark the rotation in the JPEG instead of turning the picture; programs that cannot read a Motion-JPEG webcam will not show it; there is no preview on the phone; the camera stops when the app leaves the screen. Not on iPhone or iPad.
 
 ### The control panel
 
@@ -141,4 +159,5 @@ Everything beyond compiling. Nothing in this fork has been installed or run. In 
 - the fallback against a stock RustDesk host behaves as described;
 - 60 fps H264 over Tailscale is actually reached, and how large the delay is;
 - the phone's voice arrives on the `is2l-Phone-Mic` microphone during a real voice call (checked so far: the 3 routing tests of the Linux host, and on one PipeWire 1.0.5 machine a test tone played by a stream named `is2l-voice-call` was recorded from a microphone created the same way, with the default output unchanged);
+- the phone camera: nothing beyond compiling and the 3 host tests (frame checks, device choice, the layout of the format request). Not checked: that the Android app opens the camera and sends pictures, that the host can open and feed a `v4l2loopback` device, and that OBS or a browser shows the picture;
 - the app-name change left no place where Android confuses the fork with stock RustDesk. Known leftovers: both apps answer `rustdesk://` links (Android will ask which one to open), and the in-app help text for the accessibility permission still tells you to switch on "RustDesk Input" although the fork's service is listed as "is2l Remote Input".

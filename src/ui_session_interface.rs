@@ -853,6 +853,26 @@ impl<T: InvokeUiSession> Session<T> {
         self.send(Data::Message(msg_out));
     }
 
+    pub fn peer_supports_phone_camera(&self) -> bool {
+        let lc = self.lc.read().unwrap();
+        lc.is_phone_camera_supported() && lc.conn_type.eq(&ConnType::DEFAULT_CONN)
+    }
+
+    pub fn send_camera_frame(&self, jpeg: Vec<u8>, width: u32, height: u32, end: bool) {
+        if !self.peer_supports_phone_camera() {
+            return;
+        }
+        let mut msg_out = Message::new();
+        msg_out.set_camera_frame(CameraFrame {
+            jpeg: jpeg.into(),
+            width,
+            height,
+            end,
+            ..Default::default()
+        });
+        self.send(Data::Message(msg_out));
+    }
+
     pub fn send_chat(&self, text: String) {
         let mut misc = Misc::new();
         misc.set_chat_message(ChatMessage {

@@ -81,6 +81,7 @@ class MainActivity : FlutterActivity() {
     private var isAudioStart = false
     private val audioRecordHandle = AudioRecordHandle(this, { false }, { isAudioStart })
     private val gamepadCapture by lazy { GamepadCapture(this) }
+    private val phoneCamera by lazy { PhoneCamera(this) }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -95,6 +96,7 @@ class MainActivity : FlutterActivity() {
         )
         initFlutterChannel(flutterMethodChannel!!)
         gamepadCapture.attach(flutterEngine.dartExecutor.binaryMessenger)
+        phoneCamera.attach(flutterEngine.dartExecutor.binaryMessenger)
         controlPanelHost?.dispose()
         controlPanelHost = ControlPanelHost(this, flutterEngine.dartExecutor.binaryMessenger)
         thread {
@@ -268,6 +270,7 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         documentPicker.close()
         gamepadCapture.detach()
+        phoneCamera.detach()
         Log.e(logTag, "onDestroy")
         // The process can outlive the UI whenever something keeps it alive:
         // MainService, or the accessibility InputService on its own. Only the
