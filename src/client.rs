@@ -2360,9 +2360,10 @@ impl AudioHandler {
             bail!("Invalid audio format");
         }
 
+        let phone_mic = crate::server::phone_mic::stream_name();
         self.simple = Some(Simple::new(
             None,                   // Use the default server
-            &crate::get_app_name(), // Our application’s name
+            &phone_mic.clone().unwrap_or_else(crate::get_app_name), // Our application’s name
             Direction::Playback,    // We want a playback stream
             None,                   // Use the default device
             "playback",             // Description of our stream
@@ -2370,6 +2371,9 @@ impl AudioHandler {
             None,                   // Use default channel map
             None,                   // Use default buffering attributes
         )?);
+        if phone_mic.is_some() {
+            crate::server::phone_mic::route();
+        }
         self.sample_rate = (format0.sample_rate, format0.sample_rate);
         Ok(())
     }

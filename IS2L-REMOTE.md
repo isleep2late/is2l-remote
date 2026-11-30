@@ -74,6 +74,20 @@ On the computer, a module (`src/server/gamepad_service.rs`) receives `GamepadEve
 
 The host only accepts controller input when the setting "Allow game controller input" (settings, Security, Permissions; Linux only) is ticked and the connection has the keyboard/mouse permission. A connection that only views a camera, or one whose keyboard/mouse permission is off, has its controller messages dropped, the same as its key and mouse messages. The setting is ticked by default: the option behind it, `allow-gamepad`, counts as on unless it is set to `N`.
 
+### The phone's microphone as a microphone on the Linux host
+
+Stock RustDesk has a voice call: on an Android device (Android 11 or later), the chat icon in the session toolbar offers **Voice call**, the computer has to accept it in its connection window, and the phone's microphone is then played on the computer's default audio output. It is heard on the computer's speakers; programs on the computer cannot use it as a microphone.
+
+The fork changes where the Linux host plays that audio (`src/server/phone_mic.rs`). While the setting "Use voice call audio as a microphone" (settings, Security, Permissions; Linux only; on unless the option `voice-call-mic` is `N`) is ticked:
+
+- when a voice call starts, the host creates a virtual microphone named `is2l_phone_mic` (shown as "is2l-Phone-Mic") if it does not exist yet. It stays until the audio server restarts, so a program that had it selected finds it again at the next call;
+- the voice call's playback stream is named `is2l-voice-call`, is connected to that microphone and is disconnected from the default output. Recording programs (OBS, Discord, a browser) select "is2l-Phone-Mic" as their microphone;
+- the default output and default microphone of the computer are not changed.
+
+This needs PipeWire with its PulseAudio service and the tools `pactl` and `pw-link` (Ubuntu: packages `pulseaudio-utils` and `pipewire-bin`). Without them, or with the setting off, the voice call plays on the default output as in stock RustDesk.
+
+Not covered: an iPhone or iPad cannot start a voice call (RustDesk leaves the voice call out of its iOS app), and nothing sends the phone's camera to the computer.
+
 ### The control panel
 
 While a session is open, the second screen of an AYN Thor shows a panel (channel `is2l/panel`) with the computer's name, frame rate, codec, delay and quality, whether controller passthrough is on, and where controller input comes from (this device or Hackmons Controller). Its buttons: disconnect (tap twice), show keyboard, send Esc, send Ctrl+Alt+Del, send Alt+Tab, switch between fitted and 1:1 view, frame rate up/down, quality up/down, next codec, switch controller passthrough on/off, Controller set-up (Hackmons Controller), and a touchpad area that moves, clicks and scrolls the computer's mouse. On a device without a second screen the same panel opens from the session menu ("Control panel").
@@ -126,4 +140,5 @@ Everything beyond compiling. Nothing in this fork has been installed or run. In 
 - the control panel appears on the Thor's second screen and its buttons work;
 - the fallback against a stock RustDesk host behaves as described;
 - 60 fps H264 over Tailscale is actually reached, and how large the delay is;
+- the phone's voice arrives on the `is2l-Phone-Mic` microphone during a real voice call (checked so far: the 3 routing tests of the Linux host, and on one PipeWire 1.0.5 machine a test tone played by a stream named `is2l-voice-call` was recorded from a microphone created the same way, with the default output unchanged);
 - the app-name change left no place where Android confuses the fork with stock RustDesk. Known leftovers: both apps answer `rustdesk://` links (Android will ask which one to open), and the in-app help text for the accessibility permission still tells you to switch on "RustDesk Input" although the fork's service is listed as "is2l Remote Input".
